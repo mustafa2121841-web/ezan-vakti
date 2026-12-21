@@ -1,0 +1,295 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler, Linking, Platform, Share, StyleSheet, Vibration, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { WebView } from 'react-native-webview';
+import * as Notifications from 'expo-notifications';
+import * as Location from 'expo-location';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { APP_HTML } from './src/appHtml';
+
+const BG = '#0a0f22';
+const STORE_PREFIX = 'ev-';
+
+// Uygulama açıkken gelen bildirimler de banner olarak görünsün.
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true, // eski SDK'lar için
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+// Android: kilit ekranında içeriğin tamamen görünmesi için PUBLIC görünürlük.
+const ALERT_SOUND = 'ezan_uyari.wav'; // assets/ezan_uyari.wav, app.json'da expo-notifications "sounds" ile pakete eklenir
+
+// Android: kanal sesi sonradan değiştirilemez; bu yüzden sesli ve sessiz ezan için ayrı kanallar var.
+// Kilit ekranında içeriğin tamamen görünmesi için PUBLIC görünürlük.
+async function setupAndroidChannels() {
+  if (Platform.OS !== 'android') return;
+  await Notifications.deleteNotificationChannelAsync('ezan').catch(() => {});
+  await Notifications.setNotificationChannelAsync('ezan_ses', {
+    name: 'Ezan uyarısı (sesli)',
+    importance: Notifications.AndroidImportance.MAX,
+    lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    sound: ALERT_SOUND,
+    vibrationPattern: [0, 400, 250, 400],
+    bypassDnd: false,
+  });
+  await Notifications.setNotificationChannelAsync('ezan_sessiz', {
+    name: 'Ezan uyarısı (sessiz)',
+    importance: Notifications.AndroidImportance.HIGH,
+    lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    sound: null,
+    vibrationPattern: [0, 250],
+  });
+  await Notifications.setNotificationChannelAsync('ayet', {
+    name: 'Ayetler',
+    importance: Notifications.AndroidImportance.DEFAULT,
+    lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    sound: 'default',
+  });
+}
+
+async function ensurePermission() {
+  const current = await Notifications.getPermissionsAsync();
+  if (current.granted) return true;
+  const asked = await Notifications.requestPermissionsAsync({
+    ios: { allowAlert: true, allowSound: true, allowBadge: false },
+  });
+  return asked.granted;
+}
+
+const dateTrigger = (ms, channelId) => ({
+  type: Notifications.SchedulableTriggerInputTypes.DATE,
+  date: new Date(ms),
+  channelId,
+});
+
+export default function App() {
+  const webRef = useRef(null);
+  const headingSub = useRef(null);
+  const lastHeading = useRef(0);
+
+  // Uygulama kapanırken pusula aboneliğini bırak.
+  useEffect(() => () => headingSub.current?.remove(), []);
+  const [initialStore, setInitialStore] = useState(null);
+
+  // Ayarları (şehir, bildirim tercihleri) WebView açılmadan önce yükle.
+  useEffect(() => {
+    (async () => {
+      try {
+        const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(STORE_PREFIX));
+        const pairs = await AsyncStorage.multiGet(keys);
+        setInitialStore(Object.fromEntries(pairs));
+      } catch {
+        setInitialStore({});
+      }
+      setupAndroidChannels().catch(() => {});
+    })();
+  }, []);
+
+  const callWeb = useCallback((js) => {
+    webRef.current?.injectJavaScript(`${js};true;`);
+  }, []);
+
+  // Android geri tuşu: kararı sayfa verir (pencereyi kapat / ana sekmeye dön / çık).
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!webRef.current) return false;
+      callWeb('window.__evBack && window.__evBack()');
+      return true;
+    });
+    return () => sub.remove();
+  }, [callWeb]);
+
+  const onMessage = useCallback(
+    async (event) => {
+      let msg;
+      try {
+        msg = JSON.parse(event.nativeEvent.data);
+      } catch {
+        return;
+      }
+
+      switch (msg.type) {
+        case 'store':
+          AsyncStorage.setItem(msg.key, String(msg.value)).catch(() => {});
+          break;
+
+        case 'schedule': {
+          // Web tarafı önümüzdeki 7 günün ezan + ayet bildirimlerini hesaplayıp gönderir (en fazla 60; iOS sınırı 64).
+          try {
+            if (!(await ensurePermission())) {
+              callWeb(`window.__evScheduleFailed(${JSON.stringify('Telefon ayarlarından Ezan Vakti için bildirimlere izin verin.')})`);
+              return;
+            }
+            await Notifications.cancelAllScheduledNotificationsAsync();
+            const now = Date.now();
+            let count = 0;
+            let until = now;
+            for (const it of msg.items || []) {
+              if (it.at <= now) continue;
+              // iOS sesi bildirimin içinden, Android sesi kanaldan alır.
+              const sound = it.ch === 'ezan_ses' ? ALERT_SOUND : it.ch === 'ezan_sessiz' ? false : 'default';
+              await Notifications.scheduleNotificationAsync({
+                content: {
+                  title: it.title,
+                  body: it.body,
+                  sound,
+                  interruptionLevel: it.ch === 'ezan_ses' ? 'timeSensitive' : 'active',
+                },
+                trigger: dateTrigger(it.at, it.ch),
+              });
+              count += 1;
+              until = Math.max(until, it.at);
+            }
+            callWeb(`window.__evScheduled(${count}, ${until})`);
+          } catch (e) {
+            callWeb(`window.__evScheduleFailed(${JSON.stringify(String(e?.message || e))})`);
+          }
+          break;
+        }
+
+        case 'test': {
+          if (!(await ensurePermission())) {
+            callWeb(`window.__evScheduleFailed()`);
+            return;
+          }
+          await Notifications.scheduleNotificationAsync({
+            content: { title: msg.title, body: msg.body, sound: ALERT_SOUND },
+            trigger: {
+              type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+              seconds: 5,
+              channelId: 'ezan_ses',
+            },
+          });
+          break;
+        }
+
+        case 'locate': {
+          try {
+            // Otomatik konum: ilk açılışta izin istenir; sonraki açılışlarda sessizce güncellenir.
+            const perm = await Location.getForegroundPermissionsAsync();
+            let granted = perm.granted;
+            if (!granted && (perm.canAskAgain || !msg.silent)) {
+              granted = (await Location.requestForegroundPermissionsAsync()).granted;
+            }
+            if (!granted) {
+              if (!msg.silent) callWeb(`window.__evLocateFailed(${JSON.stringify('Konum izni verilmedi. Telefon ayarlarından izin verebilir ya da listeden şehir seçebilirsiniz.')})`);
+              return;
+            }
+            const pos =
+              (await Location.getLastKnownPositionAsync({ maxAge: 30 * 60 * 1000, requiredAccuracy: 5000 })) ||
+              (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+            const lat = Math.round(pos.coords.latitude * 1000) / 1000;
+            const lng = Math.round(pos.coords.longitude * 1000) / 1000;
+            callWeb(`window.__evLocated(${lat}, ${lng})`);
+          } catch {
+            if (!msg.silent) callWeb(`window.__evLocateFailed(${JSON.stringify('Konum alınamadı. Konum servislerinin açık olduğundan emin olun.')})`);
+          }
+          break;
+        }
+
+        case 'heading': {
+          // Kıble pusulası: telefonun baktığı yönü (derece) sayfaya gönder.
+          headingSub.current?.remove();
+          headingSub.current = null;
+          if (!msg.on) break;
+          try {
+            const { status } = await Location.requestForegroundPermissionsAsync();
+            if (status !== 'granted') {
+              callWeb(`window.__evHeadingFailed(${JSON.stringify('Pusula için konum izni gerekiyor.')})`);
+              break;
+            }
+            headingSub.current = await Location.watchHeadingAsync((h) => {
+              const now = Date.now();
+              if (now - lastHeading.current < 80) return;
+              lastHeading.current = now;
+              const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
+              callWeb(`window.__evHeading(${deg.toFixed(1)})`);
+            });
+          } catch {}
+          break;
+        }
+
+        case 'exit':
+          BackHandler.exitApp();
+          break;
+
+        case 'vibrate':
+          Vibration.vibrate(Math.min(Number(msg.ms) || 20, 600));
+          break;
+
+        case 'keepAwake':
+          // Ayet ekranı açıkken telefonun ekranı kararmasın.
+          if (msg.on) activateKeepAwakeAsync('ayet').catch(() => {});
+          else deactivateKeepAwake('ayet');
+          break;
+
+        case 'share':
+          // Tebrik mesajını telefonun paylaşım menüsüyle gönder (WhatsApp, SMS vb.).
+          Share.share({ message: String(msg.text || '').slice(0, 2000) }).catch(() => {});
+          break;
+
+        case 'maps': {
+          // Yakın camiler: telefonun harita uygulamasında "cami" araması açılır.
+          const lat = Number(msg.lat), lng = Number(msg.lng);
+          if (!isFinite(lat) || !isFinite(lng)) break;
+          const q = encodeURIComponent('cami');
+          const url = Platform.OS === 'ios'
+            ? `http://maps.apple.com/?q=${q}&sll=${lat},${lng}&z=14`
+            : `geo:${lat},${lng}?q=${q}`;
+          Linking.openURL(url).catch(() =>
+            Linking.openURL(`https://www.google.com/maps/search/${q}/@${lat},${lng},14z`).catch(() => {}),
+          );
+          break;
+        }
+
+        default:
+          break;
+      }
+    },
+    [callWeb],
+  );
+
+  if (!initialStore) return <View style={styles.root} />;
+
+  const injected = `window.__EV_STORE = ${JSON.stringify(initialStore)}; true;`;
+
+  // iOS'ta sayfa çentik boşluğunu kendisi bırakır (env(safe-area-inset)); Android WebView'da bunu biz bırakıyoruz.
+  const edges = Platform.OS === 'android' ? ['top', 'bottom'] : [];
+
+  return (
+    <SafeAreaProvider>
+    <SafeAreaView style={styles.root} edges={edges}>
+      <StatusBar style="light" />
+      <WebView
+        ref={webRef}
+        style={styles.web}
+        source={{ html: APP_HTML }}
+        originWhitelist={['*']}
+        injectedJavaScriptBeforeContentLoaded={injected}
+        onMessage={onMessage}
+        javaScriptEnabled
+        domStorageEnabled
+        allowsFullscreenVideo={false}
+        setSupportMultipleWindows={false}
+        contentInsetAdjustmentBehavior="never"
+        automaticallyAdjustContentInsets={false}
+        bounces={false}
+        overScrollMode="never"
+        allowsBackForwardNavigationGestures={false}
+      />
+    </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: BG },
+  web: { flex: 1, backgroundColor: BG },
+});
