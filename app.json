@@ -7,11 +7,6 @@
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
     "backgroundColor": "#0b1020",
-    "splash": {
-      "image": "./assets/splash.png",
-      "backgroundColor": "#0b1020",
-      "resizeMode": "contain"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.mustafa.ezanvakti",
@@ -106,6 +101,15 @@
             "targetSdkVersion": 36,
             "minSdkVersion": 24
           }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#0b1020",
+          "resizeMode": "contain"
         }
       ]
     ],
