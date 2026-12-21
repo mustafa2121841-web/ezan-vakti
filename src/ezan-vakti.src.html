@@ -562,6 +562,7 @@ body.ayet-mode .photos{height:100%}
         <label class="sw" for="n-yatsi"><span>Yatsı</span><input type="checkbox" id="n-yatsi" data-k="yatsi"></label>
         <label class="sw" for="n-early"><span>Ezandan 1 dakika önce uyar<small>Kapalıysa uyarı tam vaktinde gelir</small></span><input type="checkbox" id="n-early"></label>
         <label class="sw" for="n-sound"><span>Sesli uyarı<small>Çan sesiyle; telefon sessizdeyse ses çıkmaz</small></span><input type="checkbox" id="n-sound"></label>
+        <div class="sw android-only" id="exactRow"><span>Bildirimler tam vaktinde gelsin<small>Android 12 ve sonrasında uygulama ayarlarında "Alarmlar ve hatırlatıcılar" iznini açın</small></span><button class="pill" id="exactBtn">Ayarları aç</button></div>
         <label class="sw" for="n-withAyah"><span>Ezan bildirimine ayet ekle<small>Kilit ekranında vaktin altında bir ayet görünür</small></span><input type="checkbox" id="n-withAyah"></label>
       </div>
       <div class="card set">
@@ -582,16 +583,19 @@ body.ayet-mode .photos{height:100%}
       <button class="back" data-go="v-daha">‹ Daha</button>
       <div class="card set">
         <h3>Görünüm</h3>
-        <label class="sw" for="s-photo"><span>Arka plan fotoğrafları<small>Mekke ve dünyadan camiler, sırayla</small></span><input type="checkbox" id="s-photo"></label>
-        <label class="sw" for="s-mecca"><span>Yalnızca Mekke fotoğrafları</span><input type="checkbox" id="s-mecca"></label>
+        <label class="sw" for="s-photo"><span>Arka plan fotoğrafı<small>Kâbe-i Muazzama</small></span><input type="checkbox" id="s-photo"></label>
+        <label class="sw" for="s-mecca" hidden><span>Yalnızca Mekke fotoğrafları</span><input type="checkbox" id="s-mecca"></label>
       </div>
       <div class="card set" style="padding:16px;display:flex;flex-direction:column;gap:10px">
         <h3 style="padding:0">Hesaplama</h3>
         <p class="status">Namaz vakitleri Diyanet İşleri Başkanlığı'nın yöntemiyle cihazda hesaplanır: imsak için güneşin ufkun 18° altında, yatsı için 17° altında olduğu an; ikindi için gölge boyu bir kat; güneş −7, öğle +5, ikindi +4, akşam +7 dakika temkin. Resmî takvimle 1–2 dakika fark olabilir.</p>
         <h3 style="padding:0">Gizlilik</h3>
-        <p class="status">Ezan Vakti hesap açmanızı istemez, reklam ve izleme içermez. Konumunuz yalnızca vakitleri ve kıble yönünü hesaplamak için cihazınızda kullanılır; hiçbir sunucuya gönderilmez. Ayarlarınız ve zikir sayılarınız yalnızca bu cihazda saklanır.</p>
+        <p class="status">Ezan Vakti hesap açmanızı istemez, reklam ve izleme içermez ve internete bağlanmaz. Konumunuz yalnızca vakitleri ve kıble yönünü hesaplamak için cihazınızda kullanılır; hiçbir sunucuya gönderilmez. Ayarlarınız, zikir, hatim, kaza, amel defteri ve ajanda kayıtlarınız yalnızca bu cihazda saklanır. "Yakın Camiler" telefonunuzun harita uygulamasını, "Paylaş" ise telefonun paylaşım menüsünü açar.</p>
+        <button class="pill" id="policyBtn" style="align-self:flex-start">Gizlilik politikasının tamamı</button>
         <h3 style="padding:0">Fotoğraflar</h3>
-        <p class="status">Kâbe fotoğrafı: Nacizane, Wikimedia Commons, CC BY 2.0. Diğer fotoğraflar uygulama sahibi tarafından eklendi.</p>
+        <p class="status">Kâbe fotoğrafı: Nacizane, Wikimedia Commons, CC BY 2.0 lisansıyla (creativecommons.org/licenses/by/2.0); boyutlandırılarak kullanılmıştır.</p>
+        <h3 style="padding:0">İçerik</h3>
+        <p class="status">Ayet ve hadislerin Türkçesi kısa anlam aktarımıdır, resmî bir meal değildir. Dini konularda Diyanet İşleri Başkanlığı'nın kaynaklarına başvurunuz. Zekat hesabı bilgilendirme amaçlıdır.</p>
       </div>
     </section>
   </main>
@@ -1651,6 +1655,9 @@ function renderTebrik(){
 }
 
 if(NATIVE){$("lockNote").style.display="none";bindSettings()}
+if(window.__EV_OS!=="android")document.querySelectorAll(".android-only").forEach(e=>e.hidden=true);
+$("exactBtn").onclick=()=>post({type:"appSettings"});
+$("policyBtn").onclick=()=>{if(NATIVE)post({type:"openPolicy"});else window.open("https://claude.ai/artifact/EM7ZAazbNcWadAa5etWPrW","_blank")};
 Slides.start();tick();setInterval(tick,1000);
 // Otomatik konum: kullanıcı listeden elle şehir seçmediyse her açılışta konum güncellenir.
 if(store.get("ev-autoloc")!=="0")setTimeout(()=>locate(true),400);

@@ -8,3 +8,5 @@ dist/
 *.mobileprovision
 google-service-account.json
 .env*
+credentials.json
+credentials/

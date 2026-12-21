@@ -9,6 +9,8 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { APP_HTML } from './src/appHtml';
 
+const PRIVACY_URL = 'https://claude.ai/artifact/EM7ZAazbNcWadAa5etWPrW';
+
 const BG = '#0a0f22';
 const STORE_PREFIX = 'ev-';
 
@@ -115,9 +117,23 @@ export default function App() {
         return;
       }
 
+      if (!msg || typeof msg.type !== 'string') return;
+
       switch (msg.type) {
         case 'store':
-          AsyncStorage.setItem(msg.key, String(msg.value)).catch(() => {});
+          // Yalnızca uygulamanın kendi ayar anahtarları (ev-…) ve makul boyutta değerler saklanır.
+          if (typeof msg.key !== 'string' || !/^ev-[a-z0-9-]{1,40}$/.test(msg.key)) break;
+          AsyncStorage.setItem(msg.key, String(msg.value).slice(0, 200000)).catch(() => {});
+          break;
+
+        case 'openPolicy':
+          // Yalnızca sabit gizlilik politikası adresi açılır; sayfa başka bir adres veremez.
+          Linking.openURL(PRIVACY_URL).catch(() => {});
+          break;
+
+        case 'appSettings':
+          // Android 12+: "Alarmlar ve hatırlatıcılar" izni uygulama ayarlarından açılır (bildirimlerin tam vaktinde gelmesi için).
+          Linking.openSettings().catch(() => {});
           break;
 
         case 'schedule': {
@@ -258,7 +274,7 @@ export default function App() {
 
   if (!initialStore) return <View style={styles.root} />;
 
-  const injected = `window.__EV_STORE = ${JSON.stringify(initialStore)}; true;`;
+  const injected = `window.__EV_STORE = ${JSON.stringify(initialStore)}; window.__EV_OS = ${JSON.stringify(Platform.OS)}; true;`;
 
   // iOS'ta sayfa çentik boşluğunu kendisi bırakır (env(safe-area-inset)); Android WebView'da bunu biz bırakıyoruz.
   const edges = Platform.OS === 'android' ? ['top', 'bottom'] : [];
@@ -271,7 +287,21 @@ export default function App() {
         ref={webRef}
         style={styles.web}
         source={{ html: APP_HTML }}
-        originWhitelist={['*']}
+        originWhitelist={['about:*']}
+        onShouldStartLoadWithRequest={(req) => {
+          // Sayfa yalnızca uygulamanın içindeki HTML'i gösterir; başka bir adrese gidilmesine izin verilmez.
+          const u = req.url || '';
+          return u === 'about:blank' || u.startsWith('about:blank') || u.startsWith('data:');
+        }}
+        allowFileAccess={false}
+        allowFileAccessFromFileURLs={false}
+        allowUniversalAccessFromFileURLs={false}
+        javaScriptCanOpenWindowsAutomatically={false}
+        mixedContentMode="never"
+        dataDetectorTypes="none"
+        geolocationEnabled={false}
+        mediaPlaybackRequiresUserAction
+        textInteractionEnabled
         injectedJavaScriptBeforeContentLoaded={injected}
         onMessage={onMessage}
         javaScriptEnabled
