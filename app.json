@@ -85,6 +85,11 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "owner": "aslan202s-team"
+    "owner": "aslan202s-team",
+    "extra": {
+      "eas": {
+        "projectId": "ced14121-53a5-466d-b056-c03243da3674"
+      }
+    }
   }
 }
