@@ -11,7 +11,7 @@ Tarih: 21 Aralık 2026
 | İnternet erişimi | Uygun | Uygulama hiçbir sunucuya bağlanmaz; uzak yazı tipleri derlemeden çıkarılıyor. |
 | İzinler (Android) | Uygun | Yalnızca yaklaşık konum, bildirim, tam zamanlı alarm, açılışta çalışma ve titreşim. Arka plan konumu, mikrofon, depolama, ekran üstü gösterme engellendi. |
 | Tam zamanlı alarm (Android 12+) | Eklendi | Bildirim ayarlarına "Ayarları aç" düğmesi; izin kullanıcı tarafından verilir (Play beyan formu gerekmez). |
-| Hedef Android sürümü | Uygun | targetSdk 36 (Google'ın 31 Ağustos 2026 şartı), `expo-build-properties` ile sabitlendi. |
+| Hedef Android sürümü | Uygun | Expo 58 varsayılanı: derleme SDK 37, hedef SDK en az 36 (Google'ın 31 Ağustos 2026 şartı). |
 | iOS SDK | Uygun | EAS "latest" imajı (Xcode 26 / iOS 26 SDK). |
 | iOS gizlilik bildirimi (Privacy Manifest) | Tamamlandı | İzleme yok, toplanan veri yok; UserDefaults, dosya zaman damgası, açılış süresi ve disk alanı API gerekçeleri eklendi. |
 | Şifreleme beyanı | Uygun | `ITSAppUsesNonExemptEncryption = false`. |
