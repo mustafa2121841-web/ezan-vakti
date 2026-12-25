@@ -1,56 +1,32 @@
-# Ezan Vakti: telefon uygulaması
+# Ezan Vakti 2.0
 
-**Google Play ve App Store'da yayınlamak için `YAYIN-ADIMLARI.md` dosyasını izle.** Mağaza metinleri, görseller, gizlilik politikası ve form cevapları `store/` klasöründe.
+iPhone ve Android için namaz vakitleri uygulaması. İnternet, hesap ve reklam gerektirmez. Mağazaya yükleme adımları `YAYIN-ADIMLARI.md` dosyasında, mağaza metinleri ve görselleri `store/` klasöründedir.
 
-Bu klasörde Ezan Vakti'nin iPhone ve Android sürümünün kodu var. Arayüz web sürümüyle aynı:
+## Bölümler
 
-- **Vakitler:** Mekke ve dünyadan camilerin fotoğrafları arkada sırayla geçer; sonraki vakit, kalan süre, 6 vakit kutusu, yaklaşan dini gün ve günün ayeti.
-- **İmsakiye:** 30 günlük vakit tablosu ve Ramazan imsakiyesi (sahur/iftar geri sayımı).
-- **Kıble:** Kıble açısı, Kâbe'ye uzaklık ve canlı pusula.
-- **Zikirmatik:** 7 zikir, hedef (33/99/100/sınırsız), tur sayısı, titreşim.
-- **Daha:** Dini günler (kandiller, Ramazan, bayramlar), namaz sureleri (Arapça, okunuş, anlam), ayet ekranı, bildirimler, şehir, görünüm.
+- **Vakitler:** Üstte o anki gerçek gökyüzü (güneşin yüksekliğine göre renk, güneşin ve ayın yolu, ayın evresi, Ramazan ve kandil gecelerinde mahya), sonraki vakte geri sayım, altı vakit, kılınan namazları işaretleme, kerahat uyarısı.
+- **Kur'an:** 114 surenin tam Arapça metni, cüz ve sayfa bilgisi, kaldığın yeri kendiliğinden hatırlama, yazı boyutu.
+- **Kıble, zikirmatik, namaz tesbihatı, namaz takibi, kaza takibi, hatim, kerahat ve nafile vakitleri.**
+- **Okuma:** 428 ayet, 15 sure, 29 dua, 99 isim, 30 hadis, namaz rehberi, ayet ekranı.
+- **Takvim ve hesap:** İmsakiye, dini günler, tarih çevirici, ajanda, zekat.
+- **Bildirimler:** Vakitten 0–30 dakika önce sesli uyarı, kilit ekranında günde üç ayet, Cuma ve dini gün hatırlatmaları.
 
-Telefon sürümünde bunlara ek olarak şunlar var:
+## Kod düzeni
 
-- **Ezandan 1 dakika önce sesli uyarı.** Uygulamaya özel çan sesiyle (`assets/ezan_uyari.wav`); istersen bildirimin altında bir ayet de görünür.
-- **Kilit ekranında ayet.** Günde üç kez (sabah, öğleden sonra, akşam) kendiliğinden gelir; 138 ayetlik koleksiyondan her seferinde farklı biri.
-- **Canlı kıble pusulası.** Telefonu çevirdikçe ok döner; Kâbe yönüne gelince yeşil olur.
-- **Otomatik konum.** İlk açılışta izin ister, sonra her açılışta konumu kendisi günceller. Listeden elle şehir seçilirse otomatik konum kapanır; Şehir → Konumumu otomatik bul ile yeniden açılır.
-- **Zikirmatik titreşimi** ve **ayet ekranı açıkken ekranın kararmaması.**
+| Yer | İçerik |
+|---|---|
+| `App.js` | Telefon kabuğu: bildirim, konum, pusula, titreşim, paylaşım |
+| `src/sayfa.html`, `src/stil.css` | Ekranların yapısı ve görünümü |
+| `src/js/` | Veriler, vakit hesabı, gökyüzü çizimi, ekranların işleyişi |
+| `src/kuran.json` | Kur'an metni (quranenc.com) |
+| `veri/` | Ayet ve metin listelerini üreten, Arapçayı tam metinle doğrulayan betikler |
+| `test/vakit-testi.js` | Hesabı Diyanet'in yayımladığı vakitlerle karşılaştırır (`npm test`) |
 
-## Kurulum ve mağazaya yükleme
+`src/` içinde bir şey değişince `node build-html.js` çalıştırılır; `src/appHtml.js` (uygulama) ve `dist/index.html` (web sürümü) yeniden oluşur.
 
-Adım adım anlatım `YAYIN-ADIMLARI.md` dosyasında. Kısaca: dosyaları klasör düzenine yerleştir, `npm install` ve `npx expo install …` çalıştır, `eas build` ile derle.
+## Kaynaklar ve lisanslar
 
-## Bildirimleri denemek
-
-1. **Daha → Bildirimler** ekranına gir. İlk açılışta telefon bildirim izni ister, **İzin Ver** de.
-2. **Deneme bildirimi gönder**'e bas ve 5 saniye içinde ekranı kilitle. Ayet kilit ekranında görünür.
-3. Hangi vakitlerde bildirim geleceğini ve sabah/akşam ayet saatlerini aynı sekmeden seç.
-
-Bildirimler 7 gün ileriye planlanır; iPhone aynı anda en fazla 64 bildirim tuttuğu için sınır bu. Uygulamayı haftada bir açman yeterli. Unutursan son gün "uygulamayı bir kez açın" diye bir hatırlatma gelir.
-
-## Bilmen gerekenler
-
-- **Android'de bildirimin dakikasında gelmesi:** Android 12 ve sonrasında bildirimlerin tam dakikasında gelmesi için *Ayarlar → Uygulamalar → Ezan Vakti → Alarmlar ve hatırlatıcılar* iznini açman gerekebilir. Pil tasarrufu modu da bildirimleri birkaç dakika geciktirebilir.
-- **Ezan sesi:** Bildirimler şimdilik telefonun varsayılan bildirim sesini çalar. Ezan sesi eklemek için kullanım hakkına sahip olduğun kısa bir ses dosyası gerekir (iPhone'da en fazla 30 saniye). Dosya `assets/ezan.wav` olarak eklenir ve `app.json`'daki `expo-notifications` eklentisine `"sounds": ["./assets/ezan.wav"]` satırı yazılır; istersen bunu birlikte yaparız.
-- **Uygulama mağazası:** Mağazada yayınlamak için Apple Developer (yıllık 99 $) ya da Google Play Console (tek seferlik 25 $) hesabı gerekir. Ayrıntılar `YAYIN-ADIMLARI.md` dosyasında.
-- **İnternet:** Uygulama tamamen internetsiz çalışır ve hiçbir sunucuya bağlanmaz; telefonun kendi yazı tipleri kullanılır.
-
-## Arayüzü değiştirmek
-
-Bütün arayüz `src/ezan-vakti.src.html` dosyasında, arka plan fotoğrafları da `src/photos.json` içinde. Birini değiştirdikten sonra şunu çalıştır:
-
-```bash
-node build-html.js
-```
-
-Bu komut ikisini birleştirip `src/appHtml.js` dosyasını yeniden üretir; uygulama bu dosyayı kullanır.
-
-## Fotoğraflar hakkında
-
-Kâbe fotoğrafı (Beyt-i Haram) Wikimedia Commons'tan, Nacizane'ye ait ve CC BY 2.0 lisanslı; uygulamada adı belirtiliyor. Diğer fotoğrafları sen ekledin. Uygulamayı mağazada yayınlayacaksan her fotoğrafın kullanım hakkına sahip olduğundan emin ol. Örneğin Ayasofya fotoğrafının dosya adı Anadolu Ajansı'nın görsel arşivini gösteriyor; bu tür fotoğraflar genellikle ücretli lisans ister.
-
-## Ayetler hakkında
-
-Ayetlerin Arapça metinleri Mushaf'tan alındı. Türkçe karşılıkları kısa anlam aktarımlarıdır, resmî bir meal değildir. Birebir Diyanet meali kullanmak istersen `src/ezan-vakti.src.html` içindeki `AYAT` listesinde `tr` alanlarını değiştirebilirsin. Listede şu an 30 ayet var; yenilerini aynı biçimde ekleyebilirsin.
+- Kur'an metni: The Noble Qur'an Encyclopedia, quranenc.com (metin değiştirilmeden, kaynak gösterilerek).
+- Kâbe fotoğrafı: Nacizane, Wikimedia Commons, CC BY 2.0.
+- Simgeler: Phosphor (MIT). Yazı tipleri: Figtree, Amiri (SIL OFL 1.1).
+- Ayet ve hadislerin Türkçesi kısa anlam aktarımıdır, resmî bir meal değildir.

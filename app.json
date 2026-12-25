@@ -2,11 +2,11 @@
   "expo": {
     "name": "Ezan Vakti",
     "slug": "ezan-vakti",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
-    "backgroundColor": "#0b1020",
+    "backgroundColor": "#0c1428",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.mustafa.ezanvakti",
@@ -57,7 +57,9 @@
       "package": "com.mustafa.ezanvakti",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0b1020"
+        "backgroundImage": "./assets/adaptive-bg.png",
+        "monochromeImage": "./assets/adaptive-mono.png",
+        "backgroundColor": "#0c1428"
       },
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
@@ -87,7 +89,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#f2994a",
+          "color": "#4cc7c1",
           "sounds": [
             "./assets/ezan_uyari.wav"
           ]
@@ -98,7 +100,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
-          "backgroundColor": "#0b1020",
+          "backgroundColor": "#0c1428",
           "resizeMode": "contain"
         }
       ]
@@ -111,6 +113,10 @@
       "eas": {
         "projectId": "ced14121-53a5-466d-b056-c03243da3674"
       }
-    }
+    },
+    "platforms": [
+      "ios",
+      "android"
+    ]
   }
 }

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1428">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ezan Vakti">
+<title>Ezan Vakti</title>
+<style>/*__FONT__*/
+/*__CSS__*/</style>
+</head>
+<body data-theme="dark" data-hero="full" data-tab="today">
+<div class="app">
+  <header class="hero">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div id="hBugun">
+      <div class="top">
+        <button class="sehir" id="cityBtn" aria-haspopup="dialog">{{map-pin}}<span id="cityName"></span></button>
+        <button class="yuv" id="topAyet" aria-label="Ayet ekranını aç">{{corners-out}}</button>
+      </div>
+      <div class="kalan">
+        <p class="l" id="nextName"></p>
+        <p class="c" id="count" role="timer">00:00:00</p>
+        <p class="n"><span id="nextTime"></span><span class="uyari" id="heroKer" hidden>{{prohibit}}<span id="heroKerT"></span></span></p>
+      </div>
+    </div>
+    <div class="baslik" id="hAlt" hidden>
+      <button class="yuv" id="geri" aria-label="Geri">{{caret-left}}</button>
+      <div><h1 id="subTitle"></h1><p id="subText"></p></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="view on" id="v-today">
+      <div class="gun">
+        <button class="ok" id="prevDay" aria-label="Önceki gün">{{caret-left}}</button>
+        <button class="o" id="backToday"><b id="gDate"></b><span id="hDate"></span></button>
+        <button class="ok" id="nextDay" aria-label="Sonraki gün">{{caret-right}}</button>
+      </div>
+      <div class="kart">
+        <div id="grid"></div>
+        <button class="serit" id="takipSerit"><span id="takipOzet"></span>{{caret-right}}</button>
+      </div>
+      <div class="kisa" id="kisa"></div>
+      <div class="kart" id="yaklasan"></div>
+      <article class="kart ayet" id="ayahCard"></article>
+      <p class="dip" id="note"></p>
+    </section>
+
+    <section class="view" id="v-daha"></section>
+
+    <!-- KUR'AN -->
+    <section class="view" id="v-kuran">
+      <button class="kart satir" id="kaldigim"></button>
+      <div class="sec" role="group" aria-label="Liste"><button data-kl="sure" aria-pressed="true">Sureler</button><button data-kl="cuz" aria-pressed="false">Cüzler</button></div>
+      <input class="ara" id="kAra" type="search" placeholder="Sure ara (ör. Yâsîn, 36)" autocomplete="off" aria-label="Sure ara">
+      <div class="kart" id="kListe"></div>
+      <p class="dip">Arapça metin: The Noble Qur'an Encyclopedia (quranenc.com). Metnin tamamı uygulamanın içindedir, internet gerektirmez.</p>
+    </section>
+    <section class="view" id="v-oku">
+      <div class="kart"><div class="sbas"><p class="ar" id="okAr"></p><p class="kucuk" id="okBilgi"></p></div><div class="mushaf" id="okMetin" lang="ar"></div></div>
+      <div class="kart ayar"><span>Arapça yazı boyutu</span><span class="art"><button id="arzE" aria-label="Küçült">{{minus}}</button><b id="arzV"></b><button id="arzA" aria-label="Büyüt">{{plus}}</button></span></div>
+      <div class="oalt"><button class="btn" id="okOnce">{{caret-left}}<span></span></button><button class="btn" id="okSonra"><span></span>{{caret-right}}</button></div>
+      <p class="dip">Kaldığınız yer siz okurken kendiliğinden kaydedilir. Bir ayete dokunursanız orası işaretlenir.</p>
+    </section>
+
+    <!-- KIBLE -->
+    <section class="view" id="v-kible">
+      <div class="pus">
+        <div class="pusula" id="compass">
+          <svg viewBox="0 0 320 320" aria-hidden="true"><path d="M160 0l-10-15h20z" fill="var(--ink)"/></svg>
+          <svg class="kadran" id="dial" viewBox="0 0 320 320" aria-hidden="true">
+            <circle cx="160" cy="160" r="136" fill="var(--panel)" stroke="var(--line)"/>
+            <g id="ticks"></g>
+            <g font-family="Figtree,sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="var(--soft)"><text x="160" y="62" fill="var(--mercan)">K</text><text x="264" y="166">D</text><text x="160" y="270">G</text><text x="56" y="166">B</text></g>
+            <g id="needle">
+              <path d="M160 58l8 92h-16z" fill="var(--firuze)"/><path d="M152 150h16l-5 62h-6z" fill="var(--firuze)" opacity=".28"/>
+              <circle cx="160" cy="160" r="9" fill="var(--firuze)"/><circle cx="160" cy="160" r="3.6" fill="var(--panel)"/>
+              <circle id="kHale" cx="160" cy="26" r="25" fill="var(--firuze)" opacity="0"/>
+              <g transform="translate(160 26)"><rect x="-15" y="-15" width="30" height="30" rx="3" fill="#15171c" stroke="var(--gunes)" stroke-width="1"/><path d="M-15-7.5h30v5h-30z" fill="#d9a83e"/><path d="M3 15V1.500h7V15z" fill="#d9a83e"/></g>
+            </g>
+          </svg>
+        </div>
+        <p class="derece" id="qDeg"></p>
+        <p class="durum" id="qStatus" role="status"></p>
+        <button class="btn ana" id="compassBtn">{{compass}}<span>Pusulayı başlat</span></button>
+      </div>
+      <figure class="kart kabe"><img id="kabeImg" alt="Mescid-i Haram'da Kâbe"><figcaption><b id="qDist"></b><br>Kâbe-i Muazzama, Mekke</figcaption></figure>
+      <p class="dip">Kıble açısı bulunduğunuz yerin koordinatlarından hesaplanır. Pusulayı kullanırken telefonu düz tutun; metal eşyalardan ve mıknatıslı kılıflardan uzak durun.</p>
+    </section>
+
+    <!-- ZİKİR -->
+    <section class="view" id="v-zikir">
+      <div class="cip" id="zChips" role="group" aria-label="Zikir seçimi"></div>
+      <div class="zk">
+        <div class="zz"><p class="ar" lang="ar" id="zAr"></p><b id="zAd"></b></div>
+        <button class="zb" id="zBtn" aria-label="Say">
+          <svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="140" fill="var(--panel)" stroke="var(--panel2)" stroke-width="10"/><circle id="zRing" cx="150" cy="150" r="140" fill="none" stroke="var(--firuze)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 150 150)"/></svg>
+          <span class="g"><span class="c" id="zCount">0</span><span class="o" id="zOf"></span></span>
+        </button>
+        <div class="kart uclu"><div><b id="zTur">0</b><span>Tur</span></div><div><b id="zToday">0</b><span>Bugün</span></div><div><b id="zAll">0</b><span>Toplam</span></div></div>
+        <div class="btns"><button class="btn" id="zTarget"></button><button class="btn" id="zReset">Sıfırla</button><button class="btn sil" id="zDel" hidden>Bu zikri sil</button></div>
+      </div>
+      <button class="kart satir" data-go="v-tesbihat">{{list-numbers|f}}<span class="x"><b>Namaz sonrası tesbihat</b><small>33'er tesbih, adım adım</small></span>{{caret-right}}</button>
+      <details class="kart"><summary><span class="x"><b>Kendi zikrinizi ekleyin</b></span>{{caret-down}}</summary><div class="govde"><label class="alan">Zikrin adı<input id="zNew" maxlength="60" placeholder="Ör. Yâ Latîf"></label><div class="yan"><label class="alan">Hedef<input id="zNewT" type="number" min="0" inputmode="numeric" placeholder="129"></label><button class="btn ana" id="zAdd">Ekle</button></div></div></details>
+    </section>
+    <section class="view" id="v-tesbihat">
+      <div class="adim" id="tsAdim"></div>
+      <div class="zk">
+        <div class="zz" style="display:flex;flex-direction:column;gap:10px"><h2 id="tsAd"></h2><p class="ar" lang="ar" id="tsAr"></p><p class="okunus" id="tsOk"></p><p class="kucuk" id="tsTr"></p></div>
+        <button class="zb" id="tsBtn" aria-label="Say" style="width:min(56vw,220px)">
+          <svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="140" fill="var(--panel)" stroke="var(--panel2)" stroke-width="12"/><circle id="tsRing" cx="150" cy="150" r="140" fill="none" stroke="var(--firuze)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 150 150)"/></svg>
+          <span class="g"><span class="c" id="tsC"></span><span class="o" id="tsO"></span></span>
+        </button>
+        <div class="btns"><button class="btn" id="tsGeri">Önceki</button><button class="btn" id="tsBas">Baştan başla</button></div>
+      </div>
+    </section>
+
+    <!-- İMSAKİYE -->
+    <section class="view" id="v-imsakiye">
+      <div class="sec" role="group" aria-label="İmsakiye türü"><button aria-pressed="true" data-seg="month">30 günlük</button><button aria-pressed="false" data-seg="ramazan" id="segRam">Ramazan</button></div>
+      <div id="imsMonth" class="kart"><table><thead><tr><th>Gün</th><th>İmsak</th><th>Güneş</th><th>Öğle</th><th>İkindi</th><th>Akşam</th><th>Yatsı</th></tr></thead><tbody id="monthBody"></tbody></table></div>
+      <div id="imsRam" class="grup" hidden><div class="kart ic" id="ramHead" style="gap:4px"></div><div class="kart"><table><thead><tr><th>Gün</th><th>Tarih</th><th>Sahur (imsak)</th><th>İftar</th></tr></thead><tbody id="ramBody"></tbody></table></div></div>
+      <p class="dip">Mercan renkli günler Cuma'dır.</p>
+    </section>
+
+    <section class="view" id="v-vakitler"><div class="kart" id="dvListe"></div><div class="kart ic"><h3>Kerahat vakti nedir?</h3><p class="kucuk">Güneş doğarken, tam tepedeyken ve batarken namaz kılınmaz. Yalnızca o günün ikindi namazı, güneş batmadan önceki kerahat vaktinde de kılınabilir. Süreler yaklaşıktır: doğuştan sonra ve batıştan önce 45 dakika, öğleden önce 10 dakika alınmıştır.</p></div></section>
+    <section class="view" id="v-esma"><div class="esma" id="esmaList"></div><p class="dip">Sıralama Tirmizî'nin rivayetine göredir (Daavât 82). Anlamlar kısa açıklamadır.</p></section>
+    <section class="view" id="v-sureler"><div class="grup" id="sureList"></div><p class="dip">Türkçesi kısa anlam aktarımıdır, resmî bir meal değildir.</p></section>
+    <section class="view" id="v-dualar"><div class="cip" id="duaCip"></div><div class="grup" id="duaList"></div><p class="dip">Türkçesi kısa anlam aktarımıdır.</p></section>
+    <section class="view" id="v-ayetler"><input class="ara" id="ayAra" type="search" placeholder="Ayetlerde ara (ör. sabır, Bakara)" autocomplete="off" aria-label="Ayetlerde ara"><div class="cip" id="ayCip"></div><div class="grup" id="ayList"></div></section>
+    <section class="view" id="v-hadis">
+      <article class="kart ayet"><p class="tr" id="hadisT" style="font-size:1.3rem;line-height:1.5"></p><div class="alt"><span class="kay" id="hadisS"></span><span class="araclar"><button id="hadisShare" aria-label="Paylaş">{{share-network}}</button></span></div></article>
+      <div class="oalt"><button class="btn" id="hadisPrev">{{caret-left}}Önceki</button><button class="btn" id="hadisNext">Sonraki{{caret-right}}</button></div>
+      <p class="dip">Hadis her namaz vaktinde değişir. Metinler kısa anlam aktarımıdır; kaynak numaraları baskıya göre farklı olabilir.</p>
+    </section>
+    <section class="view" id="v-rehber"><div class="grup" id="rehList"></div><p class="dip">Hanefî mezhebine göre özet bilgidir. Ayrıntılar ve özel durumlar için Diyanet İlmihali'ne ya da müftülüğe başvurun.</p></section>
+
+    <section class="view" id="v-hatim">
+      <div class="kart ic"><div style="display:flex;justify-content:space-between;align-items:baseline"><b id="hatimPct" style="font-size:1.3rem;font-weight:600"></b><span class="kucuk" id="hatimCount"></span></div><div class="cubuk"><i id="hatimBar"></i></div><div class="cuz" id="hatimGrid"></div></div>
+      <div class="kart ic"><label class="alan">Hatmi bitirmek istediğim gün<input type="date" id="hatimHedef"></label><p class="kucuk" id="hatimPlan"></p></div>
+      <div class="btns"><button class="btn ana" id="hatimOku">{{book-open-text}}Okumaya devam et</button><button class="btn sil" id="hatimReset">Sıfırla</button></div>
+      <p class="dip">Okuduğunuz cüze dokunun. 30 cüz tamamlanınca hatim sayınız bir artar.</p>
+    </section>
+
+    <section class="view" id="v-amel">
+      <div class="kart uclu"><div><b id="tkSeri">0</b><span>günlük seri</span></div><div><b id="tkAy">0</b><span>bu ay kılınan</span></div><div><b id="tkYuz">%0</b><span>son 30 gün</span></div></div>
+      <div class="kart ic"><div class="gun" style="margin:-8px"><button class="ok" id="tkOnce" aria-label="Önceki ay">{{caret-left}}</button><b id="tkAyAd"></b><button class="ok" id="tkSonra" aria-label="Sonraki ay">{{caret-right}}</button></div><div class="ay" id="tkGrid"></div></div>
+      <div class="kart"><div class="satir" style="min-height:48px"><h3 id="amelDate" class="x"></h3></div><div id="amelList"></div></div>
+      <button class="btn uzun" id="amelKaza" hidden></button>
+    </section>
+
+    <section class="view" id="v-kaza">
+      <div class="kart" id="kazaList"></div>
+      <p class="kucuk" id="kazaTot"></p>
+      <div class="kart ic"><h3>Toplu ekle</h3><div class="yan"><label class="alan">Yıl<input id="kazaYil" type="number" min="0" inputmode="decimal" placeholder="0"></label><label class="alan">Gün<input id="kazaGun" type="number" min="0" inputmode="numeric" placeholder="0"></label><button class="btn ana" id="kazaAdd">Ekle</button></div><p class="kucuk">Kılınmamış süreyi yazın; beş vakit ve vitir için o kadar gün eklenir.</p></div>
+      <div class="btns"><button class="btn sil" id="kazaClear">Tümünü sıfırla</button></div>
+    </section>
+
+    <section class="view" id="v-gunler"><div class="kart" id="evList"></div><p class="dip">Tarihler Hicri takvimden hesaplanır ve Diyanet'in 2026–2027 takvimiyle karşılaştırılmıştır. Kandiller, belirtilen günün akşamı idrak edilir.</p></section>
+    <section class="view" id="v-takvim">
+      <div class="kart ic"><h3>Miladi tarihten Hicriye</h3><input class="gir" id="tkM" type="date" aria-label="Miladi tarih"><b class="aks" id="tkMout" style="font-size:1.15rem"></b></div>
+      <div class="kart ic"><h3>Hicri tarihten Miladiye</h3><div class="yan"><select class="gir" id="tkHd" style="flex:0 0 22%" aria-label="Gün"></select><select class="gir" id="tkHm" aria-label="Ay"></select><select class="gir" id="tkHy" style="flex:0 0 28%" aria-label="Yıl"></select></div><b class="aks" id="tkHout" style="font-size:1.15rem"></b></div>
+      <p class="dip">Hicri tarihler Ümmü'l-Kurâ takvimiyle hesaplanır; Diyanet takviminden bir gün fark olabilir.</p>
+    </section>
+    <section class="view" id="v-ajanda">
+      <div class="kart ic"><label class="alan">Not<input id="ajText" type="text" maxlength="300" placeholder="Ör. Kandil gecesi ailece dua"></label><div class="yan"><label class="alan">Tarih<input id="ajDate" type="date"></label><button class="btn ana" id="ajAdd">Ekle</button></div></div>
+      <div class="kart" id="ajList"></div>
+    </section>
+    <section class="view" id="v-zekat">
+      <div class="kart ic">
+        <label class="alan">Gram altın fiyatı (₺)<input data-z="fiyat" inputmode="decimal" placeholder="Bugünkü alış fiyatı"></label>
+        <div class="yan"><label class="alan">Nakit ve banka (₺)<input data-z="nakit" inputmode="decimal" placeholder="0"></label><label class="alan">Döviz (₺ karşılığı)<input data-z="doviz" inputmode="decimal" placeholder="0"></label></div>
+        <div class="yan"><label class="alan">Altın (gram)<input data-z="altin" inputmode="decimal" placeholder="0"></label><label class="alan">Gümüş (₺ karşılığı)<input data-z="gumus" inputmode="decimal" placeholder="0"></label></div>
+        <div class="yan"><label class="alan">Ticari mal (₺)<input data-z="ticari" inputmode="decimal" placeholder="0"></label><label class="alan">Alacaklar (₺)<input data-z="alacak" inputmode="decimal" placeholder="0"></label></div>
+        <label class="alan">Borçlar (₺)<input data-z="borc" inputmode="decimal" placeholder="0"></label>
+      </div>
+      <div class="kart ic" id="zekatOut" style="gap:4px" role="status"></div>
+      <p class="dip">Temel ihtiyaçlar ve borçlar düşüldükten sonra nisaba ulaşan ve üzerinden bir yıl geçen maldan kırkta bir (%2,5) zekat verilir. Nisap 80,18 gram altındır. Hesap bilgilendirme amaçlıdır; özel durumlar için müftülüğe danışın.</p>
+    </section>
+    <section class="view" id="v-tebrik"><div class="cip" id="tbChips"></div><div class="grup" id="tbList"></div></section>
+
+    <!-- BİLDİRİMLER -->
+    <section class="view" id="v-notif">
+      <div class="kart ic web-only" id="lockNote"><p class="kucuk">Bildirimler ve kilit ekranında ayet, Ezan Vakti'nin telefon uygulamasında çalışır. Bu sayfa açıkken uyarı sesi burada da çalar.</p></div>
+      <div class="grup"><h2>Ezan uyarısı</h2><div class="kart">
+        <label class="ayar"><span>İmsak</span><input type="checkbox" data-k="imsak"></label>
+        <label class="ayar"><span>Güneş<small>Kerahat vaktinin başlangıcı</small></span><input type="checkbox" data-k="gunes"></label>
+        <label class="ayar"><span>Öğle</span><input type="checkbox" data-k="ogle"></label>
+        <label class="ayar"><span>İkindi</span><input type="checkbox" data-k="ikindi"></label>
+        <label class="ayar"><span>Akşam</span><input type="checkbox" data-k="aksam"></label>
+        <label class="ayar"><span>Yatsı</span><input type="checkbox" data-k="yatsi"></label>
+      </div><div class="kart">
+        <label class="ayar"><span>Ne zaman uyarsın?</span><select id="n-lead"><option value="0">Tam vaktinde</option><option value="1">1 dk önce</option><option value="5">5 dk önce</option><option value="10">10 dk önce</option><option value="15">15 dk önce</option><option value="30">30 dk önce</option></select></label>
+        <label class="ayar"><span>Sesli uyarı<small>Telefon sessizdeyse ses çıkmaz</small></span><input type="checkbox" id="n-sound"></label>
+        <label class="ayar"><span>Bildirime ayet ekle<small>Vaktin altında bir ayet görünür</small></span><input type="checkbox" id="n-withAyah"></label>
+        <div class="ayar android-only"><span>Tam vaktinde gelsin<small>Uygulama ayarlarında "Alarmlar ve hatırlatıcılar" iznini açın</small></span><button class="btn" id="exactBtn">Ayarları aç</button></div>
+      </div></div>
+      <div class="grup"><h2>Kilit ekranında ayet</h2><div class="kart">
+        <label class="ayar"><span>Günde üç ayet<small>Her seferinde farklı bir ayet</small></span><input type="checkbox" id="n-ayah"></label>
+        <label class="ayar"><span>Sabah</span><input type="time" id="n-t1"></label>
+        <label class="ayar"><span>Öğleden sonra</span><input type="time" id="n-t3"></label>
+        <label class="ayar"><span>Akşam</span><input type="time" id="n-t2"></label>
+      </div></div>
+      <div class="grup"><h2>Hatırlatmalar</h2><div class="kart">
+        <label class="ayar"><span>Cuma<small>Öğleden 1 saat önce</small></span><input type="checkbox" id="n-cuma"></label>
+        <label class="ayar"><span>Kandil ve bayramlar<small>O günün sabahı 10.00'da</small></span><input type="checkbox" id="n-gun"></label>
+      </div></div>
+      <div class="kart ic native-only"><p class="kucuk" id="schedStatus">Bildirimler planlanıyor…</p><button class="btn ana" id="testNotif">Deneme bildirimi gönder</button><p class="kucuk">Deneme 5 saniye sonra gelir; bu sırada ekranı kilitleyip görünüşüne bakabilirsiniz. Bildirimler birkaç gün ileriye planlanır, uygulamayı haftada bir açmanız yeterli.</p></div>
+    </section>
+
+    <!-- AYARLAR -->
+    <section class="view" id="v-ayar">
+      <div class="grup"><h2>Görünüm</h2><div class="kart ic"><span class="kucuk">Tema</span><div class="sec" id="sTema"><button data-v="dark">Koyu</button><button data-v="light">Açık</button><button data-v="auto">Vakte göre</button></div><span class="kucuk">Yazı boyutu</span><div class="sec" id="sYazi"><button data-v="0">Normal</button><button data-v="1">Büyük</button><button data-v="2">Çok büyük</button></div></div></div>
+      <div class="grup"><h2>Vakit ince ayarı</h2><div class="kart" id="adjList"></div><p class="dip">Vakitler Diyanet İşleri Başkanlığı'nın yöntemiyle telefonda hesaplanır; resmî takvimle en çok 1 dakika fark olabilir. Caminizin takvimiyle fark görürseniz buradan düzeltin.</p></div>
+      <div class="grup"><h2>Hakkında</h2><div class="kart ic">
+        <h3>Gizlilik</h3><p class="kucuk">Hesap, reklam ve izleme yoktur; uygulama internete bağlanmaz. Konumunuz ve kayıtlarınız yalnızca bu telefonda kalır. "Yakın camiler" harita uygulamanızı, "Paylaş" telefonun paylaşım menüsünü açar.</p><button class="btn" id="policyBtn" style="align-self:flex-start">Gizlilik politikası</button>
+        <h3>İçerik ve kaynaklar</h3><p class="kucuk">Kur'an metni: The Noble Qur'an Encyclopedia (quranenc.com). Ayet ve hadislerin Türkçesi kısa anlam aktarımıdır, resmî bir meal değildir. Kâbe fotoğrafı: Nacizane, Wikimedia Commons, CC BY 2.0. Simgeler: Phosphor (MIT). Yazı tipleri: Figtree ve Amiri (SIL OFL).</p><p class="kucuk">Sürüm 2.0.0</p>
+      </div></div>
+    </section>
+  </main>
+</div>
+
+<nav role="tablist" aria-label="Bölümler"><div>
+  <button role="tab" data-tab="v-today">{{clock}}Vakitler</button><button role="tab" data-tab="v-kuran">{{book-open-text}}Kur'an</button><button role="tab" data-tab="v-kible">{{compass}}Kıble</button><button role="tab" data-tab="v-zikir">{{tesbih}}Zikir</button><button role="tab" data-tab="v-daha">{{squares-four}}Tümü</button>
+</div></nav>
+
+<div class="pencere" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div>
+  <div class="pbas"><h2 id="sheetTitle">Şehir seçin</h2><button class="btn" id="closeSheet">Kapat</button></div>
+  <button class="btn ana" id="locateBtn">{{gps-fix}}<span id="locateTxt">Konumumu bul</span></button>
+  <input id="search" class="ara" type="search" placeholder="Şehir ara (ör. Konya, Berlin)" autocomplete="off" aria-label="Şehir ara">
+  <div class="liste" id="cities"></div>
+</div></div>
+
+<div id="ekran" role="dialog" aria-label="Ayet ekranı">
+  <svg class="girih" aria-hidden="true"><defs><pattern id="gir" width="84" height="84" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1"><path d="M42 12l8.800 8.800h12.400v12.400L72 42l-8.800 8.800v12.400H50.800L42 72l-8.800-8.800H20.800V50.800L12 42l8.800-8.800V20.800h12.400z"/><path d="M42 0v12M42 72v12M0 42h12M72 42h12M0 0l20.800 20.800M84 0L63.200 20.800M0 84l20.800-20.800M84 84L63.200 63.200"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#gir)"/></svg>
+  <div class="saat"><b id="asClock"></b><span id="asNext"></span></div>
+  <div class="soz"><p class="ar" lang="ar" id="asAr"></p><p class="tr" id="asTr"></p><p class="kay" id="asSrc"></p></div>
+  <button class="btn" id="closeAyet">Kapat</button>
+</div>
+<div class="tost" id="toast" role="status"><span></span><button hidden>Geri al</button></div>
+
+<script type="application/json" id="kuran">/*__KURAN__*/</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

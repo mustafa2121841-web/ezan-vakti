@@ -10,3 +10,5 @@ google-service-account.json
 .env*
 credentials.json
 credentials/
+dist/
+__pycache__/

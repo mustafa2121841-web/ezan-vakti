@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Linking, Platform, Share, StyleSheet, Vibration, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
 import * as Location from 'expo-location';
@@ -11,7 +11,7 @@ import { APP_HTML } from './src/appHtml';
 
 const PRIVACY_URL = 'https://claude.ai/artifact/EM7ZAazbNcWadAa5etWPrW';
 
-const BG = '#0a0f22';
+const BG = '#0c1428';
 const STORE_PREFIX = 'ev-';
 
 // Uygulama açıkken gelen bildirimler de banner olarak görünsün.
@@ -71,7 +71,20 @@ const dateTrigger = (ms, channelId) => ({
   channelId,
 });
 
+// Kayıtlı ayarlar sayfanın içine, ilk satırlara yazılır; böylece sayfa açılır açılmaz hazırdır.
+const safeJson = (v) =>
+  JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+
 export default function App() {
+  return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <Main />
+    </SafeAreaProvider>
+  );
+}
+
+function Main() {
+  const insets = useSafeAreaInsets();
   const webRef = useRef(null);
   const headingSub = useRef(null);
   const lastHeading = useRef(0);
@@ -272,21 +285,27 @@ export default function App() {
     [callWeb],
   );
 
-  if (!initialStore) return <View style={styles.root} />;
+  const html = useMemo(() => {
+    if (!initialStore) return null;
+    const head = `<script>window.__EV_STORE=${safeJson(initialStore)};window.__EV_OS=${safeJson(Platform.OS)};</script>`;
+    return APP_HTML.replace('<title>', () => `${head}<title>`);
+  }, [initialStore]);
 
-  const injected = `window.__EV_STORE = ${JSON.stringify(initialStore)}; window.__EV_OS = ${JSON.stringify(Platform.OS)}; true;`;
+  // Gökyüzü durum çubuğunun altına kadar uzanır. iOS boşluğu sayfaya kendisi bildirir; Android'de biz bildiriyoruz.
+  const insetJs = Platform.OS === 'android' ? `window.__evInset&&window.__evInset(${insets.top},${insets.bottom})` : '';
+  useEffect(() => {
+    if (insetJs) callWeb(insetJs);
+  }, [insetJs, callWeb]);
 
-  // iOS'ta sayfa çentik boşluğunu kendisi bırakır (env(safe-area-inset)); Android WebView'da bunu biz bırakıyoruz.
-  const edges = Platform.OS === 'android' ? ['top', 'bottom'] : [];
+  if (!html) return <View style={styles.root} />;
 
   return (
-    <SafeAreaProvider>
-    <SafeAreaView style={styles.root} edges={edges}>
+    <View style={styles.root}>
       <StatusBar style="light" />
       <WebView
         ref={webRef}
         style={styles.web}
-        source={{ html: APP_HTML }}
+        source={{ html }}
         originWhitelist={['about:*']}
         onShouldStartLoadWithRequest={(req) => {
           // Sayfa yalnızca uygulamanın içindeki HTML'i gösterir; başka bir adrese gidilmesine izin verilmez.
@@ -302,7 +321,7 @@ export default function App() {
         geolocationEnabled={false}
         mediaPlaybackRequiresUserAction
         textInteractionEnabled
-        injectedJavaScriptBeforeContentLoaded={injected}
+        onLoadEnd={() => insetJs && callWeb(insetJs)}
         onMessage={onMessage}
         javaScriptEnabled
         domStorageEnabled
@@ -314,8 +333,7 @@ export default function App() {
         overScrollMode="never"
         allowsBackForwardNavigationGestures={false}
       />
-    </SafeAreaView>
-    </SafeAreaProvider>
+    </View>
   );
 }
 

@@ -1,13 +1,14 @@
 {
   "name": "ezan-vakti",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
   "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "build-html": "node build-html.js"
+    "build-html": "node build-html.js",
+    "test": "node test/vakit-testi.js"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",

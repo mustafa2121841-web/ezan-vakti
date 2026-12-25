@@ -1,4 +1,4 @@
-# App Store Connect metinleri (sürüm 1.2.0)
+# App Store Connect metinleri (sürüm 2.0.0)
 
 ## Ad (en fazla 30 karakter)
 Ezan Vakti: Kıble ve İmsakiye
@@ -6,49 +6,50 @@ Ezan Vakti: Kıble ve İmsakiye
 > App Store'da "Ezan Vakti" adlı başka uygulamalar var. Apple karıştırılabilecek adları reddedebilir; bu yüzden ayırt edici ek kullanıyoruz.
 
 ## Alt başlık (en fazla 30 karakter)
-Namaz vakitleri, dua ve zikir
+Kur'an, dua, zikir ve takip
 
 ## Tanıtım metni (en fazla 170 karakter)
-Ezandan 1 dakika önce sesli uyarı, kıble pusulası, kilit ekranında ayet, Esmaül Hüsna, dualar, hatim ve kaza takibi. Reklamsız ve hesapsız.
+Ezandan önce sesli uyarı, kıble pusulası, internetsiz Kur'an, namaz ve kaza takibi, dualar. Reklamsız ve hesapsız.
 
 ## Anahtar kelimeler (en fazla 100 karakter)
-namaz,ezan,kıble,imsakiye,zikirmatik,ramazan,kandil,dua,esma,hatim,kaza,zekat,hicri,ayet
+namaz,ezan,kuran,zikirmatik,ramazan,iftar,sahur,kandil,dua,esma,hatim,kaza,zekat,hicri,ayet
 
 ## Açıklama
-Ezan Vakti; namaz vakitlerini, kıble yönünü ve günlük ibadetlerinizi tek bir uygulamada toplar. Hesap açmanız gerekmez, reklam yoktur ve internet olmadan çalışır.
+Ezan Vakti; namaz vakitlerini, kıbleyi, Kur'an'ı ve günlük ibadet takibini tek bir sade uygulamada toplar. Hesap açmanız gerekmez, reklam yoktur ve internet olmadan çalışır.
 
 NAMAZ VAKİTLERİ
-• İmsak, Güneş, Öğle, İkindi, Akşam ve Yatsı vakitleri, saniye saniye geri sayım
-• Türkiye'nin 81 ili ve yurt dışından seçili şehirler; konum otomatik bulunur
-• Diyanet İşleri Başkanlığı'nın hesaplama yöntemi (resmî takvimle 1–2 dakika fark olabilir)
+• Altı vakit ve sonraki vakte saniye saniye geri sayım
+• Günün saatine göre değişen gökyüzü: güneşin ve ayın yolu, Ramazan ve kandil gecelerinde mahya
+• 81 il ve yurt dışından 45 şehir; konumunuz otomatik bulunur
+• Diyanet İşleri Başkanlığı'nın hesaplama yöntemi, vakit başına dakika ince ayarı
+• Kerahat, kuşluk, evvâbin ve teheccüd vakitleri
 
 BİLDİRİMLER
-• Ezandan 1 dakika önce sesli uyarı, her vakit için ayrı ayrı
-• Kilit ekranına günde üç kez kendiliğinden gelen ayetler (138 ayetlik koleksiyon)
+• Ezandan önce sesli uyarı: tam vaktinde ya da 1, 5, 10, 15, 30 dakika önce
+• Kilit ekranında günde üç ayet
+• Cuma, kandil ve bayram hatırlatmaları
 
-İBADET ARAÇLARI
-• Kıble pusulası, Kâbe'ye açı ve uzaklık
-• İmsakiye ve Ramazan çizelgesi
-• Zikirmatik: hazır zikirler, hedef ve tur sayacı
-• Hatim takibi (30 cüz), kaza namazı ve oruç sayacı
-• Amel defteri: günlük namaz ve ibadet işaretleri, haftalık özet
-• Zekat hesaplama (80,18 gram altın nisabı)
+KUR'AN VE OKUMA
+• Kur'an-ı Kerim'in tamamı, Arapça ve internetsiz; kaldığınız yer kendiliğinden kaydedilir
+• Konularına göre 428 ayetlik seçki, arama ve favoriler
+• Namaz sureleri ve 29 dua: Arapça, okunuş ve anlam
+• Esmaül Hüsna, hadisler ve ayet ekranı
+• Namaz rehberi: abdest, gusül, teyemmüm, namazın kılınışı, rekât sayıları
 
-OKUMA
-• Esmaül Hüsna: Allah'ın 99 ismi ve anlamları
-• Dualar: namaz duaları, Kunut, Âyete'l-Kürsî ve günlük dualar; Arapça, okunuş ve anlam
-• Namaz sureleri ve tam ekran ayet ekranı
-• Vaktin hadisi: her vakit bir hadis, kaynağıyla
+İBADET TAKİBİ
+• Namaz takibi: aylık takvim ve günlük seri
+• Kaza namazı ve oruç takibi
+• Hatim takibi ve günlük sayfa planı
+• Zikirmatik, kendi zikrinizi ekleme, namaz sonrası tesbihat
 
 DAHA FAZLASI
-• Dini günler: kandiller, Ramazan ve bayramlar
-• Miladi–Hicri tarih çevirici
-• Ajanda: tarihli notlar
-• Yakın camiler: harita uygulamanızda açılır
-• Kandil, Ramazan, bayram ve Cuma tebrik mesajları
+• Kıble pusulası, imsakiye ve Ramazan çizelgesi
+• Dini günler, Miladi–Hicri tarih çevirici, ajanda
+• Zekat hesabı, yakın camiler, tebrik mesajları
+• Koyu ve açık tema, büyük yazı seçenekleri
 
 GİZLİLİK
-Hesap yok, reklam yok, izleme yok. Uygulama internete bağlanmaz ve veri toplamaz. Konumunuz yalnızca vakitleri ve kıble yönünü hesaplamak için cihazınızda kullanılır.
+Hesap yok, reklam yok, izleme yok. Uygulama internete bağlanmaz ve veri toplamaz. Konumunuz yalnızca vakitleri ve kıble yönünü hesaplamak için telefonunuzda kullanılır.
 
 ## Diğer alanlar
 - Birincil kategori: Başvuru Kaynakları (Reference); ikincil: Yaşam Tarzı (Lifestyle)
