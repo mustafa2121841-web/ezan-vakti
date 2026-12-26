@@ -41,7 +41,7 @@ Hesap: developer.apple.com/programs, yıllık 99 $.
 - [ ] Bildirimler → **Deneme bildirimi gönder**: ekran kilitliyken ses ve ayet geliyor
 - [ ] Bir sonraki vakitten önce, seçilen dakikada sesli bildirim geliyor
 - [ ] Sabah, öğleden sonra ve akşam ayetleri kendiliğinden geliyor
-- [ ] Kıble → **Pusulayı başlat**: kadran dönüyor, kıble yönünde titreşim oluyor
+- [ ] Kıble → **Pusulayı başlat**: "sağa / sola dönün" yönlendirmesi çalışıyor; kıble hizasında telefon titriyor ve Kâbe fotoğrafı beliriyor
 - [ ] Kur'an'da bir sure açılıyor; uygulama kapanıp açılınca kaldığın yer duruyor
 - [ ] Namaz işaretleri, zikir ve hatim kayıtları uygulama kapanınca kaybolmuyor
 - [ ] Android geri tuşu bir önceki ekrana dönüyor, ana ekranda uygulamadan çıkıyor

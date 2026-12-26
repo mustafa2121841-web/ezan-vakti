@@ -159,31 +159,104 @@ function renderImsakiye(){
 
 /* ---------- Kıble ---------- */
 (()=>{let g="";for(let a=0;a<360;a+=6){const big=a%30===0,r1=big?118:124,r2=130,S=a*D2R;g+=`<line x1="${(160+r1*Math.sin(S)).toFixed(1)}" y1="${(160-r1*Math.cos(S)).toFixed(1)}" x2="${(160+r2*Math.sin(S)).toFixed(1)}" y2="${(160-r2*Math.cos(S)).toFixed(1)}" stroke="var(--soft)" opacity="${big?.9:.4}" stroke-width="${big?2:1.2}" stroke-linecap="round"/>`}$("ticks").innerHTML=g})();
-if(typeof KABE==="string"&&KABE)$("kabeImg").src=KABE;else document.querySelector(".kabe img").remove();
-let heading=null,hizali=false,donus=0;
-function renderKible(){const q=qibla(city.lat,city.lng);$("needle").setAttribute("transform",`rotate(${q.toFixed(2)} 160 160)`);$("qDist").textContent=`${cityLabel()} ile arası ${ek3(Math.round(distKm(city.lat,city.lng)))} km`;applyHeading()}
-function applyHeading(){
-  const q=qibla(city.lat,city.lng);
-  $("qDeg").textContent=Math.round(q)+"°";
-  if(heading===null){donus=0;$("dial").style.transform="";$("kHale").setAttribute("opacity","0");$("qStatus").className="durum";$("qStatus").textContent=`Kuzeyden saat yönünde ${Math.round(q)}°, ${yon(q).toLocaleLowerCase("tr")} yönü. Yönü telefonla bulmak için pusulayı başlatın.`;return}
-  donus+=((-heading-donus)%360+540)%360-180;$("dial").style.transform=`rotate(${donus}deg)`; // en kısa yönden döner
-  const diff=((q-heading+540)%360)-180,ok=Math.abs(diff)<5;if(ok&&!hizali)buzz(60);hizali=ok;
-  $("kHale").setAttribute("opacity",ok?".35":"0");$("qStatus").className="durum"+(ok?" tamam":"");
-  $("qStatus").textContent=ok?"Kıble yönündesiniz":`${Math.abs(Math.round(diff))}° ${diff>0?"sağa":"sola"} dönün`;
+if(typeof KABE==="string"&&KABE)$("kabeImg").src=KABE;
+/* heading: telefonun baktığı yön, gerçek kuzeyden derece (yumuşatılmış). null → pusula kapalı.
+   pusMod: "" kapalı, "ac" açılıyor, "acik" çalışıyor, "gunes" algılayıcı yok ama güneş var, "yok" ikisi de yok */
+let heading=null,hizali=false,donus=0,pusMod="",pusNeden="",zayif=false;
+const yaz=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
+const kisaYol=(a,b)=>fix(a-b+180,360)-180; // b'den a'ya en kısa dönüş, -180..180
+function renderKible(){
+  const q=qibla(city.lat,city.lng),t=getDay(...today()),k=kibleSaati(city.lat,city.lng,t.gunes,t.aksam);
+  $("needle").setAttribute("transform",`rotate(${q.toFixed(2)} 160 160)`);
+  yaz("qDist",`${ek3(Math.round(distKm(city.lat,city.lng)))} km`);yaz("qAci",`${Math.round(q)}° ${yon(q).toLocaleLowerCase("tr")}`);
+  $("qSaatS").hidden=!k;if(k)yaz("qSaat",hhmm(k,t._off));
+  gunesCiz();applyHeading();
 }
+function gunesCiz(){const g=gunesKonum(city.lat,city.lng,Date.now()),v=g.alt>2;$("gunesYon").toggleAttribute("hidden",!v);if(v)$("gunesYon").setAttribute("transform",`rotate(${g.az.toFixed(1)} 160 160)`);
+  if(pusMod==="gunes"&&!v)pusMod="yok";return v}
+setInterval(()=>{if(view==="v-kible"&&!document.hidden){gunesCiz();if(pusMod!=="acik")applyHeading()}},20000);
+function applyHeading(){
+  const q=qibla(city.lat,city.lng),acik=pusMod==="acik"&&heading!==null,hedef=acik?-heading:pusMod==="gunes"?-q:0,P=$("compass");
+  donus+=kisaYol(hedef,donus); // kadran en kısa yönden döner
+  $("dial").classList.toggle("yumusak",!acik);$("dial").style.transform=`rotate(${donus.toFixed(2)}deg)`;
+  P.classList.toggle("gunesle",pusMod==="gunes");$("yay").toggleAttribute("hidden",!acik);
+  $("qAyar").hidden=!(NATIVE&&pusMod!=="acik"&&pusNeden==="izin");
+  yaz2($("compassBtn").lastElementChild,acik||pusMod==="ac"?"Pusulayı durdur":pusMod?"Yeniden dene":"Pusulayı başlat");
+  if(!acik){
+    hizali=false;P.classList.remove("hiza");derece("",Math.round(q)+"°");
+    yaz("qStatus",pusMod==="ac"?"Pusula açılıyor…":pusMod==="gunes"?"Güneş simgesi gökteki güneşe bakana kadar dönün. O anda telefonun üst kenarı kıbleyi gösterir.":pusMod==="yok"?NEDEN[pusNeden]:`Kıble yönü ${yon(q).toLocaleLowerCase("tr")}`);
+    yaz("qIpucu",pusMod==="gunes"?NEDEN[pusNeden]:pusMod==="yok"?`Başka bir pusulanız varsa ${Math.round(q)}° yönüne dönün.`:"Pusulayı başlatınca telefon sizi kıbleye yönlendirir.");
+    return;
+  }
+  const fark=kisaYol(q,heading),a=Math.abs(fark),ok=a<(hizali?9:5); // 5°'de girer, 9°'de çıkar: fotoğraf titremez
+  if(ok&&!hizali)buzz(60);hizali=ok;P.classList.toggle("hiza",ok);
+  const y=$("yay");y.setAttribute("stroke-dasharray",`${ok?0:a.toFixed(1)} 360`);y.setAttribute("transform",fark>0?"rotate(-90 160 160)":"matrix(-1 0 0 1 320 0) rotate(-90 160 160)");if(ok)y.setAttribute("hidden","");
+  if(ok)derece("","Kıble");else derece(fark>0?"saga":"sola",Math.round(a)+"°");
+  yaz("qStatus",ok?"Telefonun üst kenarı Kâbe'yi gösteriyor.":fark>0?"Sağa dönün":"Sola dönün");
+  yaz("qIpucu",zayif?"Pusula kararsız. Telefonu havada 8 çizerek çevirin; metalden ve mıknatıslı kılıftan uzaklaştırın.":$("gunesYon").hasAttribute("hidden")?"Telefonu yere paralel tutun; metalden ve mıknatıslı kılıftan uzak durun.":"Telefonu yere paralel tutun. Pusula doğruysa güneş simgesi gökteki güneşle aynı yöndedir.");
+}
+const yaz2=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+let dereceK="";function derece(i,t){const k=i+t;if(k===dereceK)return;dereceK=k;$("qDeg").innerHTML=(i==="saga"?ico("saga"):i==="sola"?ico("sola"):"")+`<span>${esc(t)}</span>`}
+const NEDEN={
+  izin:NATIVE?"Pusula için konum izni gerekiyor. Ayarlardan konum iznini açın, sonra yeniden deneyin.":"Hareket ve yön izni verilmedi. Sayfayı kapatıp yeniden açın, sorulduğunda izin verin.",
+  onizleme:"Bu önizleme, telefonun pusulasını kullanamıyor. Sayfayı Safari veya Chrome'da açın.",
+  yok:"Bu cihazda pusula algılayıcısı yok.",
+  ses:"Pusuladan veri gelmedi. Telefonu biraz hareket ettirip yeniden deneyin."
+};
 const Compass=(()=>{
-  let on=false,timer=0;const yaz=t=>$("compassBtn").lastElementChild.textContent=t;
-  function onOri(e){let h=null;if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==="number")h=360-e.alpha;if(h!==null){heading=fix(h,360);applyHeading()}}
-  async function start(){if(on)return;on=true;yaz("Pusulayı durdur");if(NATIVE)return post({type:"heading",on:true});
-    try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")throw 0}}catch(e){}
+  let on=false,timer=0,raf=0,hedef=null,son=0,izinler=null,izinD="";
+  const cerceve=(()=>{try{return window.top!==window}catch(e){return true}})();
+  // claude.ai önizlemesinde yön algılayıcısı ayrıca izin ister; varsa önceden hazırla
+  async function hazirla(){try{if(!izinler&&window.claude&&window.claude.use)izinler=await window.claude.use("permissions");if(izinler)izinD=String(await izinler.state("motion"))}catch(e){}}
+  if(!NATIVE)hazirla();
+  function kare(t){
+    raf=0;if(!on||hedef===null)return;
+    const dt=Math.min(100,Math.max(1,t-son));son=t;const f=kisaYol(hedef,heading);
+    heading=fix(Math.abs(f)<.1?hedef:heading+f*(1-Math.exp(-dt/140)),360);applyHeading();
+    if(heading!==hedef)raf=requestAnimationFrame(kare);
+  }
+  function veri(h,manyetik,z){
+    if(!on||!isFinite(h))return;clearTimeout(timer);zayif=!!z;
+    hedef=fix(h+(manyetik?sapma(city.lat,city.lng):0),360);
+    if(heading===null){heading=hedef;pusMod="acik";applyHeading()}
+    else if(!raf){son=performance.now();raf=requestAnimationFrame(kare)}
+  }
+  function onOri(e){
+    const ek=(screen.orientation&&screen.orientation.angle)||0;
+    if(typeof e.webkitCompassHeading==="number"&&e.webkitCompassHeading>=0){const a=e.webkitCompassAccuracy;veri(e.webkitCompassHeading+ek,true,typeof a==="number"&&(a<0||a>30))}
+    else if(e.absolute&&typeof e.alpha==="number")veri(360-e.alpha+ek,true,false);
+  }
+  function kapat(){on=false;clearTimeout(timer);cancelAnimationFrame(raf);raf=0;hedef=null;heading=null;zayif=false;
+    if(NATIVE){post({type:"heading",on:false});post({type:"keepAwake",on:false})}
+    removeEventListener("deviceorientationabsolute",onOri);removeEventListener("deviceorientation",onOri)}
+  function hata(neden){kapat();pusNeden=NEDEN[neden]?neden:"ses";pusMod=gunesCiz()?"gunes":"yok";applyHeading()}
+  async function start(){
+    if(on)return;on=true;pusMod="ac";pusNeden="";applyHeading();
+    if(NATIVE){post({type:"heading",on:true});post({type:"keepAwake",on:true});return}
+    if(typeof DeviceOrientationEvent==="undefined")return hata("yok");
+    if(izinler&&izinD!=="granted"){
+      if(izinD==="unavailable")return hata("onizleme");
+      try{sessionStorage.setItem("ev-don","v-kible")}catch(e){} // izin verilince sayfa yeniden yüklenir; Kıble'ye dönülür
+      try{await izinler.request(["motion"])}catch(e){}
+      try{izinD=String(await izinler.state("motion"))}catch(e){}
+      if(!on)return;
+      if(izinD!=="granted")return hata(izinD==="unavailable"?"onizleme":"izin");
+    }
+    if(DeviceOrientationEvent.requestPermission){
+      let r="";try{r=await DeviceOrientationEvent.requestPermission()}catch(e){r="engel"}
+      if(!on)return;if(r!=="granted")return hata(r==="engel"&&cerceve?"onizleme":"izin");
+    }
     addEventListener("deviceorientationabsolute",onOri);addEventListener("deviceorientation",onOri);
-    timer=setTimeout(()=>{if(heading===null){stop(true);$("qStatus").textContent="Bu cihazda pusula bulunamadı. Yukarıdaki açıyı bir pusulayla kullanabilirsiniz."}},2500)}
-  function stop(keep){if(!on)return;on=false;clearTimeout(timer);yaz("Pusulayı başlat");if(NATIVE)post({type:"heading",on:false});removeEventListener("deviceorientationabsolute",onOri);removeEventListener("deviceorientation",onOri);if(!keep){heading=null;applyHeading()}}
-  return{start,stop,toggle(){on?stop():start()}};
+    timer=setTimeout(()=>hata(cerceve?"onizleme":"yok"),2500);
+  }
+  function stop(){if(!on&&!pusMod)return;if(on)kapat();pusMod="";pusNeden="";applyHeading()}
+  return{start,stop,hata,veri,toggle(){on?stop():start()}};
 })();
 $("compassBtn").onclick=()=>Compass.toggle();
-window.__evHeading=h=>{heading=fix(h,360);applyHeading()};
-window.__evHeadingFailed=msg=>{Compass.stop(true);$("qStatus").textContent=msg||"Pusula başlatılamadı. Konum iznini kontrol edin."};
+$("qAyar").onclick=()=>post({type:"appSettings"});
+// Uygulama kabuğundan: yön (derece), gerçek kuzey mi, doğruluk 0-3 | neden: izin, yok, ses
+window.__evHeading=(h,gercek=1,dogruluk=3)=>Compass.veri(h,!gercek,dogruluk<2);
+window.__evHeadingFailed=neden=>Compass.hata(neden);
 
 /* ---------- Zikirmatik ---------- */
 const CEVRE=2*Math.PI*140,halka=(el,o)=>{el.setAttribute("stroke-dasharray",CEVRE.toFixed(1));el.setAttribute("stroke-dashoffset",(CEVRE*(1-Math.min(1,o))).toFixed(1));el.style.opacity=o>0?1:0};
@@ -428,3 +501,4 @@ temaUygula();tick();Gok.draw(true);setInterval(tick,1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){lastKey="";tick()}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>Gok.draw(true));
 if(store.get("ev-autoloc")!=="0")setTimeout(()=>locate(true),400);
+try{if(sessionStorage.getItem("ev-don")==="v-kible"){sessionStorage.removeItem("ev-don");git("v-kible");toast("İzin verildi. Pusulayı başlat düğmesine dokunun.")}}catch(e){}

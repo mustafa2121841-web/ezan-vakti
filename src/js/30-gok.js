@@ -20,9 +20,7 @@ const Gok=(()=>{
     return STOPS[STOPS.length-1].slice(1);
   }
   function altitude(ms){
-    const d=new Date(ms),jd=ms/86400000+2440587.5,s=sunPos(jd),ut=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600;
-    const ha=15*(ut+city.lng/15+s.eqt-12);
-    return asin(sin(city.lat)*sin(s.decl)+cos(city.lat)*cos(s.decl)*cos(ha));
+    return gunesKonum(city.lat,city.lng,ms).alt;
   }
   const hex=h=>{h=h.trim().replace("#","");return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
   let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};

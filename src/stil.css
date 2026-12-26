@@ -152,16 +152,30 @@ tr.cuma td:first-child{color:var(--mercan)}
 
 /* Kıble */
 .pus{overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:20px}
-.pusula{position:relative;width:min(84vw,330px);aspect-ratio:1}
+.pusula{position:relative;width:min(80vw,320px,38vh);aspect-ratio:1}
 .pusula svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.pusula .kadran{transition:transform .15s linear}
-.derece{font-size:3rem;font-weight:550;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.durum{min-height:3em;text-align:center;max-width:32ch;color:var(--soft)}
-.durum.tamam{color:var(--firuze);font-weight:650;font-size:1.1rem}
-.kabe{margin:0}
-.kabe img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover;object-position:50% 38%}
-.kabe figcaption{padding:10px 16px 12px;font-size:.86rem;color:var(--soft)}
-.kabe figcaption b{color:var(--ink);font-weight:600}
+.kadran{will-change:transform}
+.kadran.yumusak{transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.halka{transition:stroke .3s}
+.isin{opacity:0}
+.gunesle .isin{opacity:1}
+.gunesle #needle>path,.gunesle #needle>circle{opacity:.35}
+/* Kıble hizasında kadranın içinde beliren Kâbe fotoğrafı */
+.kabe{position:absolute;inset:13.75%;border-radius:50%;overflow:hidden;opacity:0;transform:scale(.72);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;border:2px solid var(--gunes)}
+.kabe img{width:100%;height:100%;display:block;object-fit:cover}
+.hiza .kabe{opacity:1;transform:none}
+.hiza .halka{stroke:var(--firuze);stroke-width:3}
+.derece{display:flex;align-items:center;justify-content:center;gap:10px;min-height:3.2rem;font-size:3rem;font-weight:550;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.derece .i{width:2.4rem;height:2.4rem;color:var(--firuze)}
+.durum{min-height:3em;text-align:center;max-width:32ch;font-size:1.06rem;line-height:1.45}
+.hiza~.derece{color:var(--firuze);font-weight:650;letter-spacing:-.02em}
+.pus .btns{justify-content:center}
+.pus .dip{text-align:center;max-width:40ch;min-height:3em}
+.olcu{margin:0}
+.olcu div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:9px 16px}
+.olcu div+div{border-top:1px solid var(--line)}
+.olcu dt small{display:block;font-size:.8rem;color:var(--soft);line-height:1.35}
+.olcu dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* Zikir ve tesbihat */
 .zk{display:flex;flex-direction:column;align-items:center;gap:16px}

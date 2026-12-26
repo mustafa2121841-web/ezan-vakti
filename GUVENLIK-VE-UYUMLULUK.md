@@ -1,4 +1,4 @@
-# Ezan Vakti 2.0.0 – Güvenlik ve mağaza uyumluluk kontrolü
+# Ezan Vakti 2.1.0 – Güvenlik ve mağaza uyumluluk kontrolü
 
 Tarih: 26 Aralık 2026
 

@@ -1,4 +1,4 @@
-# Google Play mağaza metni (sürüm 2.0.0)
+# Google Play mağaza metni (sürüm 2.1.0)
 
 ## Uygulama adı (en fazla 30 karakter)
 Ezan Vakti: Kıble ve İmsakiye
@@ -35,7 +35,7 @@ KUR'AN VE OKUMA
 • Zikirmatik, kendi zikrinizi ekleme, namaz sonrası tesbihat
 
 DAHA FAZLASI
-• Kıble pusulası, imsakiye ve Ramazan çizelgesi
+• Sizi sağa sola yönlendiren kıble pusulası, kıble saati, imsakiye ve Ramazan çizelgesi
 • Dini günler, Miladi–Hicri tarih çevirici, ajanda
 • Zekat hesabı, yakın camiler, tebrik mesajları
 • Koyu ve açık tema, büyük yazı seçenekleri

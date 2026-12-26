@@ -88,9 +88,14 @@ function Main() {
   const webRef = useRef(null);
   const headingSub = useRef(null);
   const lastHeading = useRef(0);
+  const headingNo = useRef(0);
+  const headingTimer = useRef(0);
 
   // Uygulama kapanırken pusula aboneliğini bırak.
-  useEffect(() => () => headingSub.current?.remove(), []);
+  useEffect(() => () => {
+    clearTimeout(headingTimer.current);
+    headingSub.current?.remove();
+  }, []);
   const [initialStore, setInitialStore] = useState(null);
 
   // Ayarları (şehir, bildirim tercihleri) WebView açılmadan önce yükle.
@@ -224,24 +229,47 @@ function Main() {
         }
 
         case 'heading': {
-          // Kıble pusulası: telefonun baktığı yönü (derece) sayfaya gönder.
+          // Kıble pusulası: telefonun baktığı yönü (derece) sayfaya gönder. Her açılış/kapanış yeni bir numara alır;
+          // izin penceresi açıkken sayfadan çıkılırsa geç kalan dinleyici hemen kapatılır.
+          const no = ++headingNo.current;
+          clearTimeout(headingTimer.current);
           headingSub.current?.remove();
           headingSub.current = null;
           if (!msg.on) break;
+          const olmadi = (neden) => {
+            if (no !== headingNo.current) return;
+            clearTimeout(headingTimer.current);
+            headingSub.current?.remove();
+            headingSub.current = null;
+            callWeb(`window.__evHeadingFailed('${neden}')`);
+          };
           try {
             const { status } = await Location.requestForegroundPermissionsAsync();
+            if (no !== headingNo.current) break;
             if (status !== 'granted') {
-              callWeb(`window.__evHeadingFailed(${JSON.stringify('Pusula için konum izni gerekiyor.')})`);
+              olmadi('izin');
               break;
             }
-            headingSub.current = await Location.watchHeadingAsync((h) => {
-              const now = Date.now();
-              if (now - lastHeading.current < 80) return;
-              lastHeading.current = now;
-              const deg = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
-              callWeb(`window.__evHeading(${deg.toFixed(1)})`);
-            });
-          } catch {}
+            headingTimer.current = setTimeout(() => olmadi('ses'), 5000);
+            const sub = await Location.watchHeadingAsync(
+              (h) => {
+                if (no !== headingNo.current) return;
+                clearTimeout(headingTimer.current);
+                const now = Date.now();
+                if (now - lastHeading.current < 50) return;
+                lastHeading.current = now;
+                // trueHeading: gerçek kuzey; konum henüz yoksa -1 gelir, o zaman manyetik yön gönderilir ve sapmayı sayfa düzeltir.
+                const gercek = h.trueHeading >= 0;
+                const deg = Number(gercek ? h.trueHeading : h.magHeading);
+                if (Number.isFinite(deg)) callWeb(`window.__evHeading(${deg.toFixed(1)},${gercek ? 1 : 0},${Number(h.accuracy) || 0})`);
+              },
+              () => olmadi('yok')
+            );
+            if (no !== headingNo.current) sub.remove();
+            else headingSub.current = sub;
+          } catch {
+            olmadi('yok');
+          }
           break;
         }
 
@@ -254,9 +282,9 @@ function Main() {
           break;
 
         case 'keepAwake':
-          // Ayet ekranı açıkken telefonun ekranı kararmasın.
+          // Ayet ekranı ve pusula açıkken telefonun ekranı kararmasın.
           if (msg.on) activateKeepAwakeAsync('ayet').catch(() => {});
-          else deactivateKeepAwake('ayet');
+          else Promise.resolve(deactivateKeepAwake('ayet')).catch(() => {});
           break;
 
         case 'share':

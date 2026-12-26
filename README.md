@@ -27,6 +27,7 @@ iPhone ve Android için namaz vakitleri uygulaması. İnternet, hesap ve reklam 
 ## Kaynaklar ve lisanslar
 
 - Kur'an metni: The Noble Qur'an Encyclopedia, quranenc.com (metin değiştirilmeden, kaynak gösterilerek).
-- Kâbe fotoğrafı: Nacizane, Wikimedia Commons, CC BY 2.0.
+- Kâbe fotoğrafı: Nacizane, Wikimedia Commons, CC BY 2.0 (kırpılmıştır).
+- Manyetik sapma: Dünya Manyetik Modeli WMM 2025, NOAA/NCEI ve BGS (kamu malı).
 - Simgeler: Phosphor (MIT). Yazı tipleri: Figtree, Amiri (SIL OFL 1.1).
 - Ayet ve hadislerin Türkçesi kısa anlam aktarımıdır, resmî bir meal değildir.

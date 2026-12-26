@@ -118,5 +118,19 @@ function religiousDays(y,m,d,span=400){
 const KAABA=[21.4225,39.8262];
 function qibla(lat,lng){const dl=KAABA[1]-lng;return fix(atan2(sin(dl),cos(lat)*tan(KAABA[0])-sin(lat)*cos(dl)),360)}
 function distKm(lat,lng){const p1=lat*D2R,p2=KAABA[0]*D2R,dp=p2-p1,dl=(KAABA[1]-lng)*D2R;const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
+/* Güneşin yüksekliği ve yönü (kuzeyden saat yönünde derece) */
+function gunesKonum(lat,lng,ms){
+  const d=new Date(ms),s=sunPos(ms/86400000+2440587.5),ha=15*(d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600+lng/15+s.eqt-12);
+  return{alt:asin(sin(lat)*sin(s.decl)+cos(lat)*cos(s.decl)*cos(ha)),az:fix(180+atan2(sin(ha),cos(ha)*sin(lat)-tan(s.decl)*cos(lat)),360)};
+}
+/* Kıble saati: o gün güneşin tam kıble yönünde olduğu an (ms); güneş ufkun üstünde o yöne gelmiyorsa null */
+function kibleSaati(lat,lng,bas,son){
+  const q=qibla(lat,lng),f=ms=>{const g=gunesKonum(lat,lng,ms);return fix(g.az-q+180,360)-180};
+  let a=bas,fa=f(a);
+  for(let b=bas+300000;b<=son;b+=300000){const fb=f(b);
+    if(Math.abs(fa)<60&&Math.abs(fb)<60&&(fa<0)!==(fb<0)){let x=a,y=b;while(y-x>1000){const o=(x+y)/2;if((f(o)<0)===(fa<0))x=o;else y=o}return y}
+    a=b;fa=fb}
+  return null;
+}
 const yon=a=>["Kuzey","Kuzeydoğu","Doğu","Güneydoğu","Güney","Güneybatı","Batı","Kuzeybatı"][Math.round(a/45)%8];
 
