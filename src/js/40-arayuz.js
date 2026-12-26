@@ -208,7 +208,7 @@ const Compass=(()=>{
   const cerceve=(()=>{try{return window.top!==window}catch(e){return true}})();
   // claude.ai önizlemesinde yön algılayıcısı ayrıca izin ister; varsa önceden hazırla
   async function hazirla(){try{if(!izinler&&window.claude&&window.claude.use)izinler=await window.claude.use("permissions");if(izinler)izinD=String(await izinler.state("motion"))}catch(e){}}
-  if(!NATIVE)hazirla();
+  const hazir=NATIVE?null:hazirla();
   function kare(t){
     raf=0;if(!on||hedef===null)return;
     const dt=Math.min(100,Math.max(1,t-son));son=t;const f=kisaYol(hedef,heading);
@@ -229,18 +229,21 @@ const Compass=(()=>{
   function kapat(){on=false;clearTimeout(timer);cancelAnimationFrame(raf);raf=0;hedef=null;heading=null;zayif=false;
     if(NATIVE){post({type:"heading",on:false});post({type:"keepAwake",on:false})}
     removeEventListener("deviceorientationabsolute",onOri);removeEventListener("deviceorientation",onOri)}
-  function hata(neden){kapat();pusNeden=NEDEN[neden]?neden:"ses";pusMod=gunesCiz()?"gunes":"yok";applyHeading()}
+  function hata(neden){try{sessionStorage.removeItem("ev-don")}catch(e){}kapat();pusNeden=NEDEN[neden]?neden:"ses";pusMod=gunesCiz()?"gunes":"yok";applyHeading()}
   async function start(){
     if(on)return;on=true;pusMod="ac";pusNeden="";applyHeading();
     if(NATIVE){post({type:"heading",on:true});post({type:"keepAwake",on:true});return}
     if(typeof DeviceOrientationEvent==="undefined")return hata("yok");
+    if(!izinler&&window.claude)await Promise.race([hazir,new Promise(r=>setTimeout(r,1500))]);
+    if(!on)return;
     if(izinler&&izinD!=="granted"){
       if(izinD==="unavailable")return hata("onizleme");
       try{sessionStorage.setItem("ev-don","v-kible")}catch(e){} // izin verilince sayfa yeniden yüklenir; Kıble'ye dönülür
       try{await izinler.request(["motion"])}catch(e){}
       try{izinD=String(await izinler.state("motion"))}catch(e){}
       if(!on)return;
-      if(izinD!=="granted")return hata(izinD==="unavailable"?"onizleme":"izin");
+      if(izinD==="unavailable")return hata("onizleme");
+      if(izinD==="denied"||izinD==="prompt")return hata("izin");
     }
     if(DeviceOrientationEvent.requestPermission){
       let r="";try{r=await DeviceOrientationEvent.requestPermission()}catch(e){r="engel"}
