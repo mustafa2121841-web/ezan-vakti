@@ -17,13 +17,13 @@ Kendi Android telefonunda denemek için profile alanına `preview` yaz; doğruda
 
 ## 2. Google Play
 
-Hesap: play.google.com/console, bir kerelik 25 $.
+Hesap: play.google.com/console, bir kerelik 25 $. Yeni kişisel hesapta Google kimlik belgesi ve gerçek bir Android telefon (Android 10+, root'suz) ister: telefona **Play Console** uygulaması kurulup hesap sahibinin Google hesabıyla doğrulama yapılır.
 
 1. **Uygulama oluştur:** ad `Ezan Vakti: Kıble ve İmsakiye`, Türkçe, Uygulama, Ücretsiz.
 2. **Uygulama içeriği:** cevaplar `store/veri-guvenligi-formu.md` dosyasında.
 3. **Mağaza girişi:** metinler `store/magaza-metni.md`; görseller `play-simge-512.png`, `one-cikan-gorsel-1024x500.png` ve `ekran-goruntuleri-android/` (8 adet).
 4. **Test → Kapalı test → Yeni sürüm:** Play Uygulama İmzalama'yı kabul et, `.aab` dosyasını yükle, en az 12 test kullanıcısı ekle.
-5. Kişisel hesapta 12 kullanıcı 14 gün kayıtlı kaldıktan sonra **Üretim erişimi için başvur**.
+5. Kişisel hesapta 12 kullanıcı 14 gün **kesintisiz** kayıtlı kaldıktan sonra **Üretim erişimi için başvur**. Ayrılan olursa sayı düşer; 15-20 kişi eklemek güvenlidir. Google'ın cevabı genellikle 7 gün içinde gelir.
 
 ## 3. App Store
 

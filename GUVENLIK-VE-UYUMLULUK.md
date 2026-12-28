@@ -9,7 +9,7 @@ Tarih: 26 Aralık 2026
 | Uygulama içi tarayıcı (WebView) | Düzeltildi | Yalnızca uygulamanın kendi sayfası açılabilir; başka adrese gitme, dosya erişimi, açılır pencere, karışık içerik ve konum API'si kapatıldı. |
 | Sayfa ↔ uygulama köprüsü | Düzeltildi | Gelen mesajlar doğrulanıyor; yalnızca `ev-` ile başlayan ayar anahtarları ve sınırlı boyutta veri saklanıyor. Dışarı açılan tek adresler sabit: gizlilik politikası ve harita araması. |
 | İnternet erişimi | Uygun | Uygulama hiçbir sunucuya bağlanmaz; uzak yazı tipleri derlemeden çıkarılıyor. |
-| İzinler (Android) | Uygun | Yalnızca yaklaşık konum, bildirim, tam zamanlı alarm, açılışta çalışma ve titreşim. Arka plan konumu, mikrofon, depolama, ekran üstü gösterme engellendi. |
+| İzinler (Android) | Uygun | Yalnızca yaklaşık konum, bildirim, tam zamanlı alarm, açılışta çalışma ve titreşim. Kesin konum, arka plan konumu, hareket tanıma, mikrofon, depolama, ekran üstü gösterme engellendi. Pusula Android'de algılayıcıları doğrudan okur, izin istemez. |
 | Tam zamanlı alarm (Android 12+) | Eklendi | Bildirim ayarlarına "Ayarları aç" düğmesi; izin kullanıcı tarafından verilir (Play beyan formu gerekmez). |
 | Hedef Android sürümü | Uygun | Expo 58 varsayılanı: derleme SDK 37, hedef SDK en az 36 (Google'ın 31 Ağustos 2026 şartı). |
 | iOS SDK | Uygun | EAS "latest" imajı (Xcode 26 / iOS 26 SDK). |

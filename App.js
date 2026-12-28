@@ -8,6 +8,7 @@ import * as Location from 'expo-location';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { APP_HTML } from './src/appHtml';
+import { yonHesapla, alanDogal, yumusat } from './src/yon';
 
 const PRIVACY_URL = 'https://claude.ai/artifact/EM7ZAazbNcWadAa5etWPrW';
 
@@ -244,6 +245,35 @@ function Main() {
             callWeb(`window.__evHeadingFailed('${neden}')`);
           };
           try {
+            if (Platform.OS === 'android') {
+              // Android: algılayıcıları doğrudan oku. expo-location'ın pusulası Android 11 ve altında kesin konum izni ister; uygulama onu istemez.
+              const { Accelerometer, Magnetometer } = require('expo-sensors');
+              const mevcut = (await Magnetometer.isAvailableAsync()) && (await Accelerometer.isAvailableAsync());
+              if (no !== headingNo.current) break;
+              if (!mevcut) {
+                olmadi('yok');
+                break;
+              }
+              headingTimer.current = setTimeout(() => olmadi('ses'), 5000);
+              Accelerometer.setUpdateInterval(60);
+              Magnetometer.setUpdateInterval(60);
+              let ivme = null, alan = null;
+              const abone = [
+                Accelerometer.addListener((v) => {
+                  ivme = yumusat(ivme, v, 0.35);
+                }),
+                Magnetometer.addListener((v) => {
+                  if (no !== headingNo.current) return;
+                  alan = yumusat(alan, v, 0.35);
+                  const deg = ivme && yonHesapla(ivme, alan);
+                  if (deg === null) return;
+                  clearTimeout(headingTimer.current);
+                  callWeb(`window.__evHeading(${deg.toFixed(1)},0,${alanDogal(alan) ? 3 : 0})`);
+                }),
+              ];
+              headingSub.current = { remove: () => abone.forEach((x) => x.remove()) };
+              break;
+            }
             const { status } = await Location.requestForegroundPermissionsAsync();
             if (no !== headingNo.current) break;
             if (status !== 'granted') {
